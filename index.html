@@ -405,5 +405,127 @@ function createCharacter() {
     "CHARACTER CREATED! Welcome to IRON QUEST, " + name + "!";
 }
 </script>
+  <div class="card" id="training-planner">
+  <div class="section-label">YOUR TRAINING SCHEDULE</div>
+  <h2>📅 WEEKLY PLANNER</h2>
+  <p class="muted">Choose your training split and organise your week.</p>
+
+  <label for="trainingSplit">TRAINING SPLIT</label>
+  <select id="trainingSplit">
+    <option value="PPL">Push / Pull / Legs (PPL)</option>
+    <option value="Upper Lower">Upper / Lower</option>
+    <option value="Full Body">Full Body</option>
+    <option value="Custom">Custom</option>
+  </select>
+
+  <p class="section-label">SELECT YOUR DAYS</p>
+  <div id="weekDays"></div>
+
+  <p class="muted" id="scheduleMessage">Choose your weekly training days.</p>
+  <button onclick="saveTrainingSchedule()">SAVE SCHEDULE</button>
+</div>
+
+<style>
+#training-planner label {
+  color: #42aaff;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+#training-planner select {
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0 18px;
+  border-radius: 8px;
+  border: 1px solid #263f5d;
+  background: #0b1420;
+  color: white;
+}
+
+.day-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  background: #1a2636;
+  border-radius: 8px;
+  margin-bottom: 9px;
+}
+
+.day-row select {
+  width: 135px !important;
+  margin: 0 !important;
+  padding: 9px !important;
+}
+</style>
+
+<script>
+const weekDayNames = [
+  "Monday", "Tuesday", "Wednesday",
+  "Thursday", "Friday", "Saturday", "Sunday"
+];
+
+function buildTrainingPlanner() {
+  const container = document.getElementById("weekDays");
+  if (!container || container.children.length) return;
+
+  weekDayNames.forEach(day => {
+    const row = document.createElement("div");
+    row.className = "day-row";
+
+    const name = document.createElement("strong");
+    name.textContent = day;
+
+    const select = document.createElement("select");
+    select.id = "day-" + day;
+
+    ["Rest Day", "Workout Day"].forEach(option => {
+      const item = document.createElement("option");
+      item.value = option;
+      item.textContent = option;
+      select.appendChild(item);
+    });
+
+    row.appendChild(name);
+    row.appendChild(select);
+    container.appendChild(row);
+  });
+
+  const saved = localStorage.getItem("ironQuestSchedule");
+  if (saved) {
+    const schedule = JSON.parse(saved);
+    document.getElementById("trainingSplit").value =
+      schedule.split || "PPL";
+
+    weekDayNames.forEach(day => {
+      if (schedule.days && schedule.days[day]) {
+        document.getElementById("day-" + day).value =
+          schedule.days[day];
+      }
+    });
+  }
+}
+
+function saveTrainingSchedule() {
+  const days = {};
+
+  weekDayNames.forEach(day => {
+    days[day] = document.getElementById("day-" + day).value;
+  });
+
+  const schedule = {
+    split: document.getElementById("trainingSplit").value,
+    days: days
+  };
+
+  localStorage.setItem("ironQuestSchedule", JSON.stringify(schedule));
+
+  document.getElementById("scheduleMessage").textContent =
+    "Your weekly training schedule has been saved!";
+}
+
+buildTrainingPlanner();
+</script>
 </body>
 </html>
