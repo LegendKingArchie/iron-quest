@@ -328,5 +328,82 @@ function completeQuest(button, reward) {
 }
 </script>
 
+<div class="card" id="character-creation">
+  <div class="section-label">PLAYER SETUP</div>
+  <h2>⚔️ CREATE YOUR CHARACTER</h2>
+  <p class="muted">Every legend starts somewhere. Build your identity.</p>
+
+  <label>CHARACTER NAME</label>
+  <input id="characterName" type="text" placeholder="Enter your name">
+
+  <br><br>
+
+  <label>STARTING PHYSIQUE</label>
+  <select id="physique">
+    <option value="Beginner">Beginner</option>
+    <option value="Athletic">Athletic</option>
+    <option value="Muscular">Muscular</option>
+    <option value="Heavyweight">Heavyweight</option>
+  </select>
+
+  <br><br>
+
+  <label>YOUR MAIN GOAL</label>
+  <select id="goal">
+    <option value="Build Muscle">Build Muscle</option>
+    <option value="Lose Fat">Lose Fat</option>
+    <option value="Build Strength">Build Strength</option>
+    <option value="Improve Fitness">Improve Fitness</option>
+  </select>
+
+  <br><br>
+
+  <button onclick="createCharacter()">CREATE CHARACTER</button>
+
+  <p id="characterMessage" class="blue"></p>
+</div>
+
+<style>
+#character-creation label {
+  color: #42aaff;
+  font-size: 11px;
+  letter-spacing: 1px;
+  font-weight: bold;
+}
+
+#character-creation input,
+#character-creation select {
+  width: 100%;
+  padding: 13px;
+  margin-top: 8px;
+  border-radius: 8px;
+  border: 1px solid #263f5d;
+  background: #0b1420;
+  color: white;
+}
+</style>
+
+<script>
+function createCharacter() {
+  const name = document.getElementById("characterName").value.trim();
+  const physique = document.getElementById("physique").value;
+  const goal = document.getElementById("goal").value;
+
+  if (!name) {
+    document.getElementById("characterMessage").textContent =
+      "Please enter a character name!";
+    return;
+  }
+
+  localStorage.setItem("ironQuestCharacter", JSON.stringify({
+    name: name,
+    physique: physique,
+    goal: goal
+  }));
+
+  document.getElementById("characterMessage").textContent =
+    "CHARACTER CREATED! Welcome to IRON QUEST, " + name + "!";
+}
+</script>
 </body>
 </html>
