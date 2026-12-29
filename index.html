@@ -527,5 +527,196 @@ function saveTrainingSchedule() {
 
 buildTrainingPlanner();
 </script>
+  <!-- IRON QUEST AUTOMATIC DAILY MODES -->
+<style>
+  .iq-mode-card {
+    background: #101522;
+    border: 1px solid #168cff;
+    border-radius: 14px;
+    padding: 18px;
+    margin: 20px 0;
+    color: white;
+  }
+  .iq-mode-tabs {
+    display: flex;
+    gap: 10px;
+    margin: 15px 0;
+  }
+  .iq-mode-tabs button {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid #168cff;
+    border-radius: 8px;
+    background: #17243a;
+    color: white;
+    font-weight: bold;
+  }
+  .iq-mode-tabs button.active {
+    background: #087cff;
+  }
+  .iq-mode-quest {
+    background: #192337;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 9px 0;
+  }
+  .iq-mode-quest label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .iq-mode-quest input {
+    width: 19px;
+    height: 19px;
+  }
+</style>
+
+<div class="iq-mode-card">
+  <h2>⚔️ TODAY'S QUEST MODE</h2>
+  <p id="iq-today"></p>
+  <p id="iq-mode-status"></p>
+
+  <div class="iq-mode-tabs">
+    <button id="iq-workout-tab" onclick="iqShowMode('Workout Day')">
+      💪 Workout Day
+    </button>
+    <button id="iq-rest-tab" onclick="iqShowMode('Rest Day')">
+      🛡️ Rest Day
+    </button>
+  </div>
+
+  <div id="iq-mode-quests"></div>
+</div>
+
+<script>
+(function () {
+  const iqDays = [
+    "Sunday", "Monday", "Tuesday", "Wednesday",
+    "Thursday", "Friday", "Saturday"
+  ];
+
+  const iqToday = new Date();
+  const iqDayName = iqDays[iqToday.getDay()];
+  const iqDateKey = iqToday.toISOString().slice(0, 10);
+
+  const iqQuestSets = {
+    "Workout Day": [
+      "Complete today's workout",
+      "Walk 10,000 steps",
+      "Eat a protein-rich meal",
+      "Drink enough water",
+      "Stretch after training"
+    ],
+    "Rest Day": [
+      "Take a recovery walk",
+      "Stretch for 10 minutes",
+      "Eat a healthy meal",
+      "Drink enough water",
+      "Get a good night's sleep"
+    ]
+  };
+
+  let iqSelectedMode = "Rest Day";
+
+  function iqGetScheduledMode() {
+    try {
+      const saved = localStorage.getItem("ironQuestSchedule");
+      if (!saved) return null;
+
+      const schedule = JSON.parse(saved);
+      return schedule.days && schedule.days[iqDayName]
+        ? schedule.days[iqDayName]
+        : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  window.iqShowMode = function (mode) {
+    iqSelectedMode = mode;
+
+    document.getElementById("iq-workout-tab")
+      .classList.toggle("active", mode === "Workout Day");
+    document.getElementById("iq-rest-tab")
+      .classList.toggle("active", mode === "Rest Day");
+
+    const container = document.getElementById("iq-mode-quests");
+    const saved = JSON.parse(
+      localStorage.getItem("ironQuestModeQuests") || "{}"
+    );
+    const completed = saved[iqDateKey + "-" + mode] || [];
+
+    container.innerHTML = "";
+
+    iqQuestSets[mode].forEach(function (quest, index) {
+      const item = document.createElement("div");
+      item.className = "iq-mode-quest";
+
+      const label = document.createElement("label");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = completed.includes(index);
+
+      checkbox.addEventListener("change", function () {
+        const current = JSON.parse(
+          localStorage.getItem("ironQuestModeQuests") || "{}"
+        );
+        const key = iqDateKey + "-" + mode;
+        current[key] = current[key] || [];
+
+        if (checkbox.checked) {
+          if (!current[key].includes(index)) current[key].push(index);
+        } else {
+          current[key] = current[key].filter(function (value) {
+            return value !== index;
+          });
+        }
+
+        localStorage.setItem("ironQuestModeQuests", JSON.stringify(current));
+      });
+
+      const text = document.createElement("span");
+      text.textContent = quest;
+
+      label.appendChild(checkbox);
+      label.appendChild(text);
+      item.appendChild(label);
+      container.appendChild(item);
+    });
+  };
+
+  document.getElementById("iq-today").textContent =
+    "Today is " + iqDayName;
+
+  const scheduledMode = iqGetScheduledMode();
+
+  if (scheduledMode) {
+    iqSelectedMode = scheduledMode;
+    document.getElementById("iq-mode-status").textContent =
+      "Your schedule has selected: " + scheduledMode;
+  } else {
+    document.getElementById("iq-mode-status").textContent =
+      "Set your weekly schedule to automatically select today's quests.";
+  }
+
+  iqShowMode(iqSelectedMode);
+
+  const saveButton = document.querySelector("#weekDays")
+    ?.parentElement?.querySelector("button");
+
+  if (saveButton) {
+    saveButton.addEventListener("click", function () {
+      setTimeout(function () {
+        const updatedMode = iqGetScheduledMode();
+        if (updatedMode) {
+          document.getElementById("iq-mode-status").textContent =
+            "Your schedule has selected: " + updatedMode;
+          iqShowMode(updatedMode);
+        }
+      }, 100);
+    });
+  }
+})();
+</script>
 </body>
 </html>
