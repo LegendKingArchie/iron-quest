@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRON QUEST</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #101114;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 20px;
+}
+header { text-align: center; padding: 25px 0; }
+h1 { color: #e5a12b; font-size: 34px; margin: 0; }
+.subtitle { color: #aaa; letter-spacing: 3px; }
+.card {
+  background: #1c1e23;
+  border: 1px solid #333;
+  border-radius: 14px;
+  padding: 18px;
+  margin: 15px 0;
+}
+h2 { color: #e5a12b; margin-top: 0; }
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.stat {
+  background: #292b31;
+  padding: 15px;
+  border-radius: 10px;
+}
+.stat strong { display: block; font-size: 24px; }
+button {
+  background: #e5a12b;
+  border: 0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.quest {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+}
+.progress {
+  background: #333;
+  height: 10px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.bar {
+  background: #e5a12b;
+  height: 100%;
+  width: 0%;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>IRON QUEST</h1>
+  <p class="subtitle">BUILD YOUR LEGACY</p>
+</header>
+
+<div class="card">
+  <h2>YOUR CHARACTER</h2>
+  <div class="stats">
+    <div class="stat">LEVEL<strong id="level">1</strong></div>
+    <div class="stat">XP<strong id="xp">0 / 100</strong></div>
+    <div class="stat">COINS<strong id="coins">0</strong></div>
+    <div class="stat">RANK<strong>BEGINNER</strong></div>
+  </div>
+  <p>XP PROGRESS</p>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+</div>
+
+<div class="card">
+  <h2>DAILY QUESTS</h2>
+  <div class="quest">
+    <span>💪 Complete a workout (+25 XP)</span>
+    <button onclick="completeQuest(this,25)">CLAIM</button>
+  </div>
+  <div class="quest">
+    <span>🚶 Walk 10,000 steps (+15 XP)</span>
+    <button onclick="completeQuest(this,15)">CLAIM</button>
+  </div>
+  <div class="quest">
+    <span>🥗 Eat a healthy meal (+10 XP)</span>
+    <button onclick="completeQuest(this,10)">CLAIM</button>
+  </div>
+  <div class="quest">
+    <span>💧 Drink enough water (+10 XP)</span>
+    <button onclick="completeQuest(this,10)">CLAIM</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>YOUR MISSION</h2>
+  <p>Train hard. Complete quests. Earn XP. Level up.</p>
+  <p>Your transformation starts here.</p>
+</div>
+
+<script>
+let xp = 0;
+let level = 1;
+let coins = 0;
+
+function completeQuest(button, reward) {
+  if (button.disabled) return;
+  button.disabled = true;
+  button.textContent = "COMPLETED";
+  xp += reward;
+  coins += 5;
+
+  while (xp >= 100) {
+    xp -= 100;
+    level++;
+  }
+
+  document.getElementById("xp").textContent = xp + " / 100";
+  document.getElementById("level").textContent = level;
+  document.getElementById("coins").textContent = coins;
+  document.getElementById("bar").style.width = xp + "%";
+}
+</script>
+
+</body>
+</html>
