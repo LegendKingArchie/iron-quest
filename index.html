@@ -158,6 +158,84 @@ footer {
   section { padding:15px; }
 }
 </style>
+  #characterAvatar {
+  width: 220px;
+  height: 320px;
+  margin: 20px auto;
+  background: linear-gradient(#252b38, #11151d);
+  border-radius: 18px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.avatar-body {
+  position: relative;
+  width: 150px;
+  height: 260px;
+}
+
+.avatar-head {
+  position: absolute;
+  top: 0;
+  left: 52px;
+  width: 46px;
+  height: 55px;
+  background: #c58b65;
+  border-radius: 45% 45% 40% 40%;
+}
+
+.avatar-torso {
+  position: absolute;
+  top: 62px;
+  left: 30px;
+  width: 90px;
+  height: 100px;
+  background: #777;
+  border-radius: 25px 25px 12px 12px;
+}
+
+.avatar-arm {
+  position: absolute;
+  top: 68px;
+  width: 25px;
+  height: 95px;
+  background: #c58b65;
+  border-radius: 18px;
+}
+
+.avatar-arm.left { left: 0; }
+.avatar-arm.right { right: 0; }
+
+.avatar-leg {
+  position: absolute;
+  top: 158px;
+  width: 35px;
+  height: 95px;
+  background: #292f3b;
+  border-radius: 12px;
+}
+
+.avatar-leg.left { left: 34px; }
+.avatar-leg.right { right: 34px; }
+  #characterAvatar.female .avatar-torso {
+  width: 78px;
+  left: 36px;
+  border-radius: 30px 30px 18px 18px;
+}
+
+#characterAvatar.female .avatar-head {
+  border-radius: 50%;
+}
+
+#characterAvatar.female .avatar-arm {
+  width: 22px;
+}
+
+#characterAvatar.female .avatar-leg {
+  width: 32px;
+}
 </head>
 
 <body>
@@ -200,6 +278,16 @@ footer {
 <section id="dashboard">
   <h2>YOUR CHARACTER</h2>
   <h3 id="playerName">Adventurer</h3>
+  <div id="characterAvatar">
+  <div class="avatar-body">
+    <div class="avatar-head"></div>
+    <div class="avatar-torso"></div>
+    <div class="avatar-arm left"></div>
+    <div class="avatar-arm right"></div>
+    <div class="avatar-leg left"></div>
+    <div class="avatar-leg right"></div>
+  </div>
+  </div>
   <p id="playerDetails">Create your character to begin your journey.</p>
 
   <div class="stats">
@@ -292,6 +380,8 @@ function updateDashboard() {
 
   if (player) {
     document.getElementById("playerName").textContent = player.name;
+    document.getElementById("characterAvatar").className =
+  player.gender === "Female" ? "female" : "male";
     document.getElementById("playerDetails").textContent =
       player.physique + " | Goal: " + player.goal;
     document.getElementById("characterCreation").style.display = "none";
