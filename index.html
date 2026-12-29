@@ -135,7 +135,7 @@ function updateDashboard() {
   document.getElementById("playerName").textContent = player.name;
 
   document.getElementById("playerDetails").textContent =
-    player.gender + " | " + player.physique + " | Goal: " + player.goal;
+    (player.gender || "Male") + " | " + player.physique + " | Goal: " + player.goal;
 }
     const savedCharacter = localStorage.getItem("ironQuestCharacter");
 
