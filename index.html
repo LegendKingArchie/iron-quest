@@ -53,9 +53,96 @@
   <p>Your fitness journey starts here.</p>
 
   <main id="app">
+    <section id="characterCreation">
+  <h2>CREATE YOUR CHARACTER</h2>
+
+  <label>Character Name</label>
+  <input id="characterName" placeholder="Enter your name">
+
+  <label>Character Type</label>
+  <select id="characterGender">
+    <option>Male</option>
+    <option>Female</option>
+  </select>
+
+  <label>Starting Physique</label>
+  <select id="physique">
+    <option>Beginner</option>
+    <option>Athletic</option>
+    <option>Muscular</option>
+    <option>Heavyweight</option>
+  </select>
+
+  <label>Fitness Goal</label>
+  <select id="goal">
+    <option>Build Muscle</option>
+    <option>Lose Fat</option>
+    <option>Build Strength</option>
+    <option>Improve Fitness</option>
+  </select>
+
+  <button onclick="createCharacter()">
+    CREATE CHARACTER
+  </button>
+
+  <p id="characterMessage"></p>
+    </section>
+    <section id="dashboard" style="display: none;">
+  <h2>YOUR CHARACTER</h2>
+
+  <h3 id="playerName"></h3>
+
+  <p id="playerDetails"></p>
+
+  <div id="characterAvatar"></div>
+
+  <h3>Player Stats</h3>
+
+  <p>Level: <span id="playerLevel">1</span></p>
+  <p>XP: <span id="playerXP">0</span></p>
+  <p>Coins: <span id="playerCoins">0</span></p>
+    </section>
   </main>
 
   <script>
+    let player = null;
+
+function createCharacter() {
+  const name = document.getElementById("characterName").value.trim();
+
+  if (!name) {
+    document.getElementById("characterMessage").textContent =
+      "Please enter a character name.";
+    return;
+  }
+
+  player = {
+    name: name,
+    gender: document.getElementById("characterGender").value,
+    physique: document.getElementById("physique").value,
+    goal: document.getElementById("goal").value
+  };
+
+  localStorage.setItem("ironQuestCharacter", JSON.stringify(player));
+
+  updateDashboard();
+}
+
+function updateDashboard() {
+  document.getElementById("characterCreation").style.display = "none";
+  document.getElementById("dashboard").style.display = "block";
+
+  document.getElementById("playerName").textContent = player.name;
+
+  document.getElementById("playerDetails").textContent =
+    player.gender + " | " + player.physique + " | Goal: " + player.goal;
+}
+    const savedCharacter = localStorage.getItem("ironQuestCharacter");
+
+if (savedCharacter) {
+  player = JSON.parse(savedCharacter);
+  updateDashboard();
+}
   </script>
 
 </body>
