@@ -522,6 +522,208 @@ function initialise() {
 
 initialise();
 </script>
+<style>
+.iq-achievements {
+  background:#111a29;
+  border:1px solid #078bff;
+  border-radius:14px;
+  padding:20px;
+  margin-bottom:20px;
+  color:white;
+}
+.iq-achievement {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  background:#0a1423;
+  border-radius:10px;
+  padding:13px;
+  margin:10px 0;
+}
+.iq-achievement .emoji {
+  font-size:28px;
+}
+.iq-achievement.locked {
+  opacity:.4;
+}
+.iq-achievement small {
+  display:block;
+  color:#91a4bb;
+  margin-top:4px;
+}
+.iq-achievement-stats {
+  color:#078bff;
+  font-weight:bold;
+}
+</style>
 
+<section class="iq-achievements">
+  <h2>🏆 ACHIEVEMENTS</h2>
+  <p>Complete quests and reach milestones to earn achievements.</p>
+
+  <p class="iq-achievement-stats" id="iq-achievement-count">
+    0 / 5 UNLOCKED
+  </p>
+
+  <div id="iq-achievement-list"></div>
+
+  <h2>🔥 YOUR STREAK</h2>
+  <p id="iq-streak-count">0 day streak</p>
+  <p>Complete at least one quest each day to keep your streak alive.</p>
+</section>
+
+<script>
+(function () {
+  const achievements = [
+    {
+      id:"first",
+      emoji:"🥉",
+      name:"First Quest",
+      description:"Complete your first quest.",
+      check:(count,level,streak)=>count>=1
+    },
+    {
+      id:"ten",
+      emoji:"🥈",
+      name:"Getting Stronger",
+      description:"Complete 10 quests.",
+      check:(count,level,streak)=>count>=10
+    },
+    {
+      id:"fifty",
+      emoji:"🥇",
+      name:"Dedicated",
+      description:"Complete 50 quests.",
+      check:(count,level,streak)=>count>=50
+    },
+    {
+      id:"streak",
+      emoji:"🔥",
+      name:"Unstoppable",
+      description:"Complete quests 7 days in a row.",
+      check:(count,level,streak)=>streak>=7
+    },
+    {
+      id:"legend",
+      emoji:"👑",
+      name:"Legendary",
+      description:"Reach level 10.",
+      check:(count,level,streak)=>level>=10
+    }
+  ];
+
+  function getQuestData() {
+    try {
+      return JSON.parse(
+        localStorage.getItem("ironQuestModeQuests") || "{}"
+      );
+    } catch(e) {
+      return {};
+    }
+  }
+
+  function getProgress() {
+    const data = getQuestData();
+    let total = 0;
+    const completedDates = new Set();
+
+    Object.keys(data).forEach(key => {
+      if (Array.isArray(data[key])) {
+        total += data[key].length;
+        if (data[key].length > 0) {
+          completedDates.add(key.split("-").slice(0,3).join("-"));
+        }
+      }
+    });
+
+    let streak = 0;
+    const today = new Date();
+
+    for (let i = 0; i < 365; i++) {
+      const date = new Date(today);
+      date.setDate(today.getDate() - i);
+
+      const key = date.getFullYear() + "-" +
+        String(date.getMonth()+1).padStart(2,"0") + "-" +
+        String(date.getDate()).padStart(2,"0");
+
+      if (completedDates.has(key)) {
+        streak++;
+      } else {
+        break;
+      }
+    }
+
+    let level = 1;
+    try {
+      const stats = JSON.parse(
+        localStorage.getItem("ironQuestStats") || "{}"
+      );
+      level = stats.level || 1;
+    } catch(e) {}
+
+    return {total,level,streak};
+  }
+
+  function renderAchievements() {
+    const progress = getProgress();
+    let unlocked = 0;
+
+    const list = document.getElementById("iq-achievement-list");
+    list.innerHTML = "";
+
+    achievements.forEach(achievement => {
+      const earned = achievement.check(
+        progress.total,
+        progress.level,
+        progress.streak
+      );
+
+      if (earned) unlocked++;
+
+      const item = document.createElement("div");
+      item.className = "iq-achievement" +
+        (earned ? "" : " locked");
+
+      const emoji = document.createElement("span");
+      emoji.className = "emoji";
+      emoji.textContent = achievement.emoji;
+
+      const details = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = achievement.name;
+
+      const description = document.createElement("small");
+      description.textContent = achievement.description;
+
+      const status = document.createElement("small");
+      status.textContent = earned ? "UNLOCKED ✓" : "LOCKED";
+
+      details.appendChild(name);
+      details.appendChild(description);
+      details.appendChild(status);
+
+      item.appendChild(emoji);
+      item.appendChild(details);
+      list.appendChild(item);
+    });
+
+    document.getElementById("iq-achievement-count").textContent =
+      unlocked + " / 5 UNLOCKED";
+
+    document.getElementById("iq-streak-count").textContent =
+      progress.streak + (progress.streak === 1 ? " day streak" : " day streak");
+  }
+
+  window.renderIronQuestAchievements = renderAchievements;
+  renderAchievements();
+
+  document.addEventListener("change", function(event) {
+    if (event.target.closest("#questList")) {
+      setTimeout(renderAchievements, 50);
+    }
+  });
+})();
+  </script>
 </body>
 </html>
